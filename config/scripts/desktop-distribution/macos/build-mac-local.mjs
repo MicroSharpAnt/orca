@@ -17,6 +17,31 @@ export function createLocalBuildVersion(baseVersion, timestamp, commit) {
   return baseVersion.includes('-') ? `${baseVersion}.${suffix}` : `${baseVersion}-${suffix}`
 }
 
+const git = (...args) =>
+  execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+
+/** Upstream main never bumps package.json, so the version comes from the newest stable tag whose branch point is merged. */
+function newestMergedRelease(packageVersion) {
+  try {
+    const tags = git('tag', '--list', 'v*', '--sort=-version:refname')
+      .split('\n')
+      .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag))
+    for (const tag of tags) {
+      const branchPoint = git('merge-base', tag, 'upstream/main')
+      if (git('merge-base', branchPoint, 'HEAD') === branchPoint) {
+        return tag.slice(1)
+      }
+    }
+  } catch {
+    // No upstream remote or tags fetched.
+  }
+  console.warn(
+    `[build:mac] no merged upstream release tag found; using ${packageVersion}, so update reminders may repeat. ` +
+      "Run: git fetch upstream main 'refs/tags/v*:refs/tags/v*'"
+  )
+  return packageVersion
+}
+
 export function getLocalBuildIdentity() {
   const packageJson = JSON.parse(readFileSync(resolve('package.json'), 'utf8'))
   const commit = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {
@@ -24,7 +49,7 @@ export function getLocalBuildIdentity() {
   }).trim()
   return {
     commit,
-    version: createLocalBuildVersion(packageJson.version, Date.now(), commit)
+    version: createLocalBuildVersion(newestMergedRelease(packageJson.version), Date.now(), commit)
   }
 }
 
