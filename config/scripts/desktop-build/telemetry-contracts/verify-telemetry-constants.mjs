@@ -31,6 +31,18 @@ function findAsar(rootDir) {
   return matches
 }
 
+/** Packaging prunes some unpacked files the header still lists; those do not ship. */
+function readShippedScript(asarPath, entry) {
+  try {
+    return extractFile(asarPath, entry).toString('utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return ''
+    }
+    throw error
+  }
+}
+
 const distDir = process.argv[2] ?? 'dist'
 if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
   console.error(`::error::dist directory not found at ${distDir}`)
@@ -54,8 +66,7 @@ for (const asarPath of asarMatches) {
     failed = true
   }
   for (const entry of scripts) {
-    const match = USAGE_STATISTICS_SENDER_RE.exec(extractFile(asarPath, entry).toString('utf8'))
-    if (match) {
+    if (USAGE_STATISTICS_SENDER_RE.test(readShippedScript(asarPath, entry))) {
       console.error(`::error::usage-statistics sender found in ${asarPath}: ${entry}`)
       failed = true
     }

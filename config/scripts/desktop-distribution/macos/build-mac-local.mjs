@@ -67,7 +67,13 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
   console.log(`[build:mac] local update version ${version}`)
   execFileSync(
     process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-    buildMacLocalElectronBuilderArgs({ extraArgs: process.argv.slice(2) }),
+    buildMacLocalElectronBuilderArgs({
+      extraArgs: [
+        ...process.argv.slice(2),
+        // Without a certificate electron-builder leaves a broken seal, which Apple silicon reports as a damaged app.
+        ...(process.env.CSC_NAME || process.env.CSC_LINK ? [] : ['-c.mac.identity=-'])
+      ]
+    }),
     {
       env: {
         ...process.env,
