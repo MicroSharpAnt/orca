@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { app, autoUpdater, powerMonitor } from 'electron'
 import { UpdaterSetup } from '../lifecycle/updater-setup'
+import type * as OfficialReleaseReminder from '../releases/official-release-reminder'
 import { beginMacUpdateDownload } from './updater-mac-install'
 
 vi.mock('electron', async () => {
@@ -17,7 +18,10 @@ vi.mock('electron', async () => {
   }
 })
 // Only a local build is installable here; it stages the same way, so let the mocked release feed through.
-vi.mock('../releases/official-release-reminder', () => ({ isReminderOnlyFeed: () => false }))
+vi.mock('../releases/official-release-reminder', async (importOriginal) => ({
+  ...(await importOriginal<typeof OfficialReleaseReminder>()),
+  isReminderOnlyFeed: () => false
+}))
 vi.mock('./shipit-leftover-recovery', () => ({ prepareThisProcessShipItStaging: () => null }))
 vi.mock('./macos-shipit-scheduling', () => ({ configureMacShipItScheduling: () => {} }))
 vi.mock('../install/mac-install-preflight', () => ({ preflightMacInstall: async () => true }))

@@ -1,14 +1,17 @@
 import { app } from 'electron'
+import { normalizeTagToVersion } from '#shared/updater/release-channel'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import { UpdaterCodedError } from '../lifecycle/updater-coded-error'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import { ReleaseFeedPreflightError } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
+import { mergedReleaseVersion } from './official-release-reminder'
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
 import type { UpdateFeed } from './update-feed'
 import { holdForDaemonProtocol } from './updater-daemon-protocol-hold'
 import { resolveHostPinnedRemoteTarget } from './updater-pinned-remote-target'
+import { compareVersions } from './updater-fallback'
 import { managesUpdates } from './updater-release-policy'
 import { getReleaseDownloadUrl } from './updater-release-readiness'
 
@@ -34,7 +37,8 @@ export class ReleaseFeedPin {
     const { settings, feed, check, teamRules } = this.updater
     const attemptId = check.attempts.activeId
     // Pin the concrete tag because latest/download can move between check and download; stable checks exclude prereleases.
-    const currentVersion = app.getVersion()
+    const appVersion = app.getVersion()
+    const currentVersion = mergedReleaseVersion(appVersion)
     const team = settings.teamPolicy()
     let resolved
     try {
@@ -65,6 +69,14 @@ export class ReleaseFeedPin {
       return resolved.daemonProtocolHeldTag
         ? holdForDaemonProtocol(resolved.daemonProtocolHeldTag, currentVersion)
         : 'not-available'
+    }
+    // electron-updater would offer a local build the very release it already merged.
+    if (
+      currentVersion !== appVersion &&
+      resolved.tags.every((tag) => compareVersions(normalizeTagToVersion(tag), currentVersion) <= 0)
+    ) {
+      check.clearFeedFallbacks()
+      return 'not-available'
     }
     check.setFeedFallbacks(resolved.prereleaseFallback, resolved.lastGoodTag)
     if (resolved.lastGoodTag) {
