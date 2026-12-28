@@ -1505,7 +1505,6 @@
     },
     "automaticUpdates": {
       "title": "Comportamiento de las actualizaciones",
-      "description": "Busca actualizaciones en segundo plano, instala automáticamente las elegibles o desactiva las actualizaciones.",
       "saveFailed": "No se pudo guardar la configuración de actualizaciones automáticas.",
       "modeOff": "Desactivado",
       "modeNotify": "Comprobar",
@@ -2066,7 +2065,8 @@
         "details": "Info",
         "copyDetails": "Copiar detalles",
         "copyFailed": "No se pudieron copiar los detalles.",
-        "downloadingPercent": "Descargando {{percent}}"
+        "downloadingPercent": "Descargando {{percent}}",
+        "mergeUpstreamVersion": "Ya está disponible la versión oficial {{version}}. Fusiona el código upstream y vuelve a compilar para obtenerla."
       },
       "action": {
         "checkHeldNow": "Buscar {{version}} ahora. Tu ajuste de retraso no cambia.",
@@ -3900,8 +3900,6 @@
         "225071c560": "Experimental",
         "e338c507c1": "Ajustes de compatibilidad de bajo nivel para solucionar problemas.",
         "580a04cd81": "Avanzado",
-        "8400cfe1c1": "Datos de uso anónimos y controles de telemetría.",
-        "3618579df6": "Privacidad y telemetría",
         "65ec7d1968": "Permisos de privacidad de macOS para herramientas de desarrollo lanzadas desde terminales.",
         "d91ae31fbd": "Permisos de macOS",
         "95a1886d94": "Controla terminales y agentes desde tu teléfono.",
@@ -4044,15 +4042,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "Reiniciar",
         "6133594b12": "Mantener cuenta anterior"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "Descartar aviso",
-        "94cc673726": "Entiendo",
-        "fc5cc29955": "Optar por no participar",
-        "d1deebb050": "Política de privacidad",
-        "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes -> Privacidad y telemetría.",
-        "9784b4d7bc": "Ayúdanos a decidir qué crear a continuación",
-        "fcbee32f08": "Aviso de telemetría"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "No se cambiaron archivos.",
@@ -5198,7 +5187,6 @@
         "b1e390250d": "No se pudo completar el cambio de compilación local.",
         "d29740d175": "La compilación seleccionada no pudo ser usada.",
         "37d45c9ec1": "Elegir otra compilación",
-        "7f1a4c9e02": "Tu gestor de paquetes del sistema instaló Orca, así que actualízalo desde allí; Orca no puede instalar esta versión por sí mismo.",
         "compatibilityModeFailed": "No se pudo activar el modo de compatibilidad. {{message}}",
         "moreSinceLastUpdate": "+{{count}} más desde tu última actualización",
         "downloadingPercent": "Descargando... {{percent}}%",
@@ -10394,8 +10382,7 @@
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "No se pudo iniciar la descarga de la actualización.",
           "ceb579abaf": "Busca actualizaciones de la app e instala una versión más reciente de Orca.",
-          "6d27bd46e3": "Buscar actualizaciones",
-          "externallyManagedVersionAvailable": "La versión {{version}} está disponible. Actualiza Orca con el gestor de paquetes del sistema. Orca no puede instalar esta versión por su cuenta."
+          "6d27bd46e3": "Buscar actualizaciones"
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "Elige las apps del menú «Abrir en» del espacio de trabajo.",
@@ -10756,14 +10743,6 @@
           "db3228e01a": "Archivo de revisión abierto",
           "a2b3505c77": "Archivo de revisión creado"
         },
-        "PrivacyPane": {
-          "36e0e2e63b": "(quítala y reinicia para volver a activar la telemetría).",
-          "79a0f3c16c": "La telemetría está desactivada por la variable de entorno",
-          "e3970bbbf5": "La telemetría está desactivada porque hay una variable de entorno de CI configurada. Quítala y reinicia.",
-          "fe904ac984": "Compartir datos de uso anónimos",
-          "77410e0566": "Política de privacidad",
-          "8bfdd23a88": "Envía recuentos anónimos de uso de funciones y errores para ayudar a mejorar Orca."
-        },
         "QuickCommandsPane": {
           "8764c6e9e4": "Quitar {{value0}}",
           "7d90fd5299": "Editar {{value0}}",
@@ -11121,7 +11100,6 @@
           "8b017f2506": "Experimental",
           "499c1cd7f9": "Ajustes de compatibilidad de bajo nivel para solucionar problemas.",
           "1c87f8d024": "Avanzado",
-          "c1b43dc4e2": "Datos de uso anónimos y controles de telemetría.",
           "9b83cc62c2": "Permisos de privacidad de macOS para herramientas de desarrollo lanzadas desde terminales.",
           "65660d4548": "Permisos de macOS",
           "c6c01ac209": "Controla terminales y agentes desde tu teléfono.",
@@ -11176,7 +11154,6 @@
           "4198aae333": "Cuentas de proveedores de IA",
           "3f3e11cb5d": "Computer Use",
           "084f34826d": "Estadísticas y uso",
-          "742ca66ea6": "Privacidad y telemetría",
           "c2bb9fc528": "Espacio de trabajo flotante",
           "f1fddf7764": "Entrada y edición",
           "d60b7f0e58": "Comandos rápidos"
@@ -12985,34 +12962,12 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "datos",
-            "e8bc614a18": "desactivar",
-            "d8191ae5ca": "variable de entorno",
-            "94e04427f6": "env",
-            "664f1a8984": "integración continua",
-            "5854a5c752": "CI",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "no rastrear",
-            "f7a2d9f137": "Variables de entorno que deshabilitan la transmisión de telemetría.",
-            "e058a3c98d": "Variables de entorno de telemetría",
             "1686c07fee": "soporte",
             "c0494ff48a": "diagnósticos",
             "8b08f32366": "Diagnósticos de la aplicación y controles para compartir con soporte.",
             "6d258d2ed6": "Diagnósticos",
             "ead1deded2": "compartir",
-            "27a27b2f63": "optar por no participar",
-            "4d4bb76bf4": "optar por participar",
-            "b021b9cb81": "anónimo",
-            "79c319948b": "uso",
-            "77d3180def": "telemetría",
-            "b707cc3981": "Ayuda a mejorar Orca enviando eventos anónimos de uso de funciones.",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "analíticas",
-            "10124159f1": "privacidad",
-            "aa3b794c17": "Datos anónimos de uso del producto, diagnósticos y controles de telemetría.",
-            "a966af0840": "Privacidad y telemetría",
-            "6776226be7": "Compartir datos de uso anónimos"
+            "10124159f1": "privacidad"
           }
         },
         "quick": {
@@ -25945,7 +25900,6 @@
         }
       },
       "hostScope": {
-        "usageDataThisComputer": "Este interruptor solo se aplica a este equipo. Los servidores que Orca configura mediante WSL o SSH no envían por sí mismos datos de uso anónimos. Otro equipo con la app de Orca tiene su propio interruptor.",
         "diagnosticsThisComputer": "El archivo se refiere a Orca en este equipo, no en {{host}}.",
         "loadFailed": "No se pudieron cargar los ajustes de este host.",
         "updateHostToChange": "Actualiza Orca en {{host}} para cambiar este ajuste allí.",
@@ -30132,7 +30086,8 @@
       "serveNotSupervised": "Este proceso orca serve no fue iniciado por un supervisor capaz de actualizar. Déjalo en ejecución y actualiza Orca mediante su gestor de servicios.",
       "serveUpdateIncomplete": "La actualización del servidor no se completó: {{reason}}",
       "rateLimitedInMinutes_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos.",
-      "rateLimitedInMinutesSignedOut_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos o ejecuta `gh auth login` para que Orca pueda usar el límite más alto de tu cuenta."
+      "rateLimitedInMinutesSignedOut_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos o ejecuta `gh auth login` para que Orca pueda usar el límite más alto de tu cuenta.",
+      "officialReleaseReminderOnly": "Esta compilación de mantenimiento propio solo avisa de las versiones oficiales. Fusiona el código upstream y vuelve a compilar para obtener esta versión."
     },
     "automatic": {
       "downloading": "Descargando Orca {{version}}…",

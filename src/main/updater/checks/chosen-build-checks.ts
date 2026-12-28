@@ -17,6 +17,7 @@ import type { AvailableUpdate } from '../lifecycle/available-update'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { UpdaterCodedError, updaterErrorMessage } from '../lifecycle/updater-coded-error'
 import type { UpdateNudgeCampaign } from '../nudges/update-nudge-campaign'
+import { isReminderOnlyFeed } from '../releases/official-release-reminder'
 import type { UpdateFeed } from '../releases/update-feed'
 import { compareVersions } from '../releases/updater-fallback'
 import {
@@ -118,6 +119,14 @@ export class ChosenBuildChecks {
     const { feed, available, check, status, results, nudges } = this.updater
     if (!app.isPackaged) {
       status.send({ state: 'not-available', userInitiated: true })
+      return
+    }
+    if (isReminderOnlyFeed(hasDedicatedReleaseRepo(channel) ? channel : 'release')) {
+      status.send({
+        state: 'error',
+        ...updaterCodedMessage('officialReleaseReminderOnly'),
+        userInitiated: true
+      })
       return
     }
     // Enforce platform artifact availability in main; renderer-disabled options do not protect IPC.

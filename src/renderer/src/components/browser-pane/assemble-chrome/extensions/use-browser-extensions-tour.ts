@@ -51,27 +51,11 @@ export function shouldRequestBrowserExtensionsTour(
   return firstBrowserVisitAt !== undefined && firstBrowserVisitAt < input.sessionStartedAt
 }
 
-let assignmentRequest: Promise<BrowserExtensionsBannerAssignmentReply['status']> | null = null
-
-/** Mounted panes share one request; a client that cannot ask keeps the default banner. */
+/** The banner experiment needed usage statistics, so every install keeps the default banner. */
 function requestBrowserExtensionsBannerAssignment(): Promise<
   BrowserExtensionsBannerAssignmentReply['status']
 > {
-  assignmentRequest ??= Promise.resolve()
-    .then(() => window.api.telemetryAssignBrowserExtensionsBanner())
-    .then(
-      (reply) => {
-        const status = reply?.status
-        return status === 'active' || status === 'deferred' || status === 'not_ready'
-          ? status
-          : 'not_enrolled'
-      },
-      () => 'not_enrolled' as const
-    )
-    .finally(() => {
-      assignmentRequest = null
-    })
-  return assignmentRequest
+  return Promise.resolve('not_enrolled')
 }
 
 /** Requests the one-time extensions callout once the active page has an extensions toolbar. */

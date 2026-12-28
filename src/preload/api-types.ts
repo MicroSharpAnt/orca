@@ -76,7 +76,7 @@ import type { SpeechApi } from './api/speech/speech-api'
 import type { SshApi } from './api/ssh/ssh-api'
 import type { PlainSshTerminalApi } from './api/terminal/plain-ssh-terminal-bridge'
 import type { LegacyRelayBridgeApi } from './api/mobile/legacy-relay-bridge-api'
-import type { DiagnosticsApi, MemoryApi, TelemetryApi } from './api/diagnostics/telemetry-api'
+import type { DiagnosticsApi, MemoryApi } from './api/diagnostics/telemetry-api'
 import type { UiCommandEventApi } from './api/window-ui/ui-command-event-api'
 import type { HistorySwipeUiApi } from './api/window-ui/ui-history-swipe-api'
 import type { StartupDraftUiApi } from './api/window-ui/ui-startup-draft-api'
@@ -124,13 +124,7 @@ export type PreloadApi = {
   linear: LinearApi
   jira: JiraApi
   starNag: StarNagApi
-  telemetryTrack: TelemetryApi['telemetryTrack']
-  telemetrySetOptIn: TelemetryApi['telemetrySetOptIn']
   diagnostics: DiagnosticsApi
-  telemetryGetConsentState: TelemetryApi['telemetryGetConsentState']
-  telemetryAssignBrowserExtensionsBanner: TelemetryApi['telemetryAssignBrowserExtensionsBanner']
-  telemetryAcknowledgeBanner: TelemetryApi['telemetryAcknowledgeBanner']
-  telemetryCountOpen?: TelemetryApi['telemetryCountOpen']
   agentCliAutoUpdate: typeof agentCliAutoUpdateApi
   settings: SettingsApi
   agentAwake: AgentAwakeApi

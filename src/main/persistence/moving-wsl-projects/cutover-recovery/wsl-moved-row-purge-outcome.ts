@@ -9,13 +9,5 @@ export type WslMovedRowPurgeOutcome =
   | 'purged'
   | 'failed'
 
-let last: WslMovedRowPurgeOutcome | null = null
-
-export function noteWslMovedRowPurgeOutcome(outcome: WslMovedRowPurgeOutcome): void {
-  last = outcome
-}
-
-/** Null until a pass ran this launch. */
-export function lastWslMovedRowPurgeOutcome(): WslMovedRowPurgeOutcome | null {
-  return last
-}
+/** No-op: only the removed usage statistics read this. The signature stays for upstream call sites. */
+export function noteWslMovedRowPurgeOutcome(_outcome: WslMovedRowPurgeOutcome): void {}

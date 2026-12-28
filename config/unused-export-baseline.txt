@@ -119,8 +119,6 @@ native-chat-slash-command-descriptions.ts findTruncatedDescriptionCollisions
 native-chat-visual-csp.ts NATIVE_CHAT_VISUAL_HOST_CSP
 next-account-sign-in.ts resolveCandidateLogin
 non-main-snapshot-keys.ts buildAcceptedRendererMobileSnapshot
-onboarding-cohort-classifier.ts _resetSessionWarnFlagForTests
-onboarding-cohort-classifier.ts _setStoreForTests
 one-link-burst-streams.test-fixtures.ts openBurst
 opencode-inline-config.ts openCodeDisabledBackgroundCompactionConfig
 operation-mutations.ts operationMutation

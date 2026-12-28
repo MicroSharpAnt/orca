@@ -38,7 +38,6 @@ export function createPtyWriteInput(deps: {
   isPtyWritePayload: (value: unknown) => value is PtyWritePayload
   isPtyViewportClaimPayload: (value: unknown) => value is PtyViewportClaimPayload
   isHoldingWindowForPty: (event: PtyIpcEvent, ptyId: string) => boolean
-  isTrustedPtyWindowEvent: (event: PtyIpcEvent) => boolean
 } {
   const { ptyWindowHolders, runtime } = deps
 
@@ -205,9 +204,6 @@ export function createPtyWriteInput(deps: {
   const isHoldingWindowForPty = (event: PtyIpcEvent, ptyId: string): boolean =>
     ptyWindowHolders.isHoldingWindowEvent(event, ptyId)
 
-  const isTrustedPtyWindowEvent = (event: PtyIpcEvent): boolean =>
-    ptyWindowHolders.resolveSlotForSender(event.sender) !== null
-
   const noteRendererPtyInput = (args: PtyWritePayload): void => {
     lastInputAtByPty.set(args.id, performance.now())
     interactiveOutputCharsByPty.set(args.id, 0)
@@ -285,7 +281,6 @@ export function createPtyWriteInput(deps: {
     writePtyInputAccepted,
     isPtyWritePayload,
     isPtyViewportClaimPayload,
-    isHoldingWindowForPty,
-    isTrustedPtyWindowEvent
+    isHoldingWindowForPty
   }
 }

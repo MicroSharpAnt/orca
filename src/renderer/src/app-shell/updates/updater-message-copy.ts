@@ -139,6 +139,11 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
       'updates.failure.linuxPackageMarkerUnusable',
       UPDATER_FAILURE_COPY.linuxPackageMarkerUnusable
     ),
+  officialReleaseReminderOnly: () =>
+    translate(
+      'updates.failure.officialReleaseReminderOnly',
+      UPDATER_FAILURE_COPY.officialReleaseReminderOnly
+    ),
   linuxPackageExternallyManaged: () =>
     translate(
       'updates.failure.linuxPackageExternallyManaged',

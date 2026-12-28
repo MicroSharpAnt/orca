@@ -178,7 +178,9 @@ export function registerAutoUpdaterHandlers({
             version: info.version,
             changelog,
             // Tell clients this host cannot self-update before offering a download.
-            ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
+            ...(!isLocalBuildCheck() || isExternallyManagedLinuxInstall()
+              ? { externallyManaged: true }
+              : {})
           },
           {
             eligible:

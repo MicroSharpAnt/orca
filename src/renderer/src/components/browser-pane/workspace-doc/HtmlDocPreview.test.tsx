@@ -196,7 +196,6 @@ function stubApi() {
     return { grantId, url: `orca-preview://${grantId}/${req.entryRelativePath}` }
   })
   const revokeGrant = vi.fn(async () => true)
-  const telemetryTrack = vi.fn(async () => true)
   vi.stubGlobal('api', {
     browser: {
       setAnnotationViewportBridge: async () => true,
@@ -204,7 +203,6 @@ function stubApi() {
       onGrabActionShortcut: () => () => {}
     },
     ui: { onZoomBrowserPage: () => () => {} },
-    telemetryTrack,
     docPreview: {
       mintGrant,
       revokeGrant,
@@ -218,7 +216,6 @@ function stubApi() {
   return {
     mintGrant,
     revokeGrant,
-    telemetryTrack,
     emitFailure: (f: DocPreviewFailure) => reportFailure(f)
   }
 }
@@ -410,9 +407,6 @@ it('waits during cold-start folder catalog hydration via WorkspaceDocPagePane, t
   expect(guest.getAttribute('src')).toBe(grantUrlFor(1))
   expect(api.mintGrant.mock.calls[0]?.[0]?.wake).toBe(false)
   finishLoad(guest, grantUrlFor(1))
-  expect(api.telemetryTrack).toHaveBeenCalledWith('remote_outcome_observed', {
-    key: 'doc_preview_recover_ok'
-  })
 })
 
 it('waits while paired host is connecting after startup settles, then loads once live', async () => {
@@ -426,9 +420,6 @@ it('waits while paired host is connecting after startup settles, then loads once
   const guest = await waitForGuest(container)
   expect(guest.getAttribute('src')).toBe(grantUrlFor(1))
   finishLoad(guest, grantUrlFor(1))
-  expect(api.telemetryTrack).toHaveBeenCalledWith('remote_outcome_observed', {
-    key: 'doc_preview_recover_ok'
-  })
 })
 
 it('ends the cold-start wait when catalog settles after a failed list, and recovers on late metadata', async () => {
@@ -450,7 +441,6 @@ it('ends the cold-start wait when catalog settles after a failed list, and recov
     })
   })
   await waitFor(() => expect(container.querySelector('.animate-spin')).toBeNull())
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 
   setHosts([['env-late', 'live', 1]], {
     runtimeEnvironmentCatalogHydrated: true,
@@ -496,15 +486,11 @@ it('recovers an offline preview on reconnect and retains zero host-status churn 
   const firstGuest = await waitForGuest(container)
   failLoad(firstGuest, api, 1)
   expect(container.querySelector('.animate-spin')).toBeNull()
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 
   setHosts([['env-3', 'live', 2]])
   const secondGuest = await waitForGuest(container, firstGuest)
   expect(api.revokeGrant).toHaveBeenCalledWith(grantIdFor(1))
   const { reload } = finishLoad(secondGuest, grantUrlFor(2))
-  expect(api.telemetryTrack).toHaveBeenCalledWith('remote_outcome_observed', {
-    key: 'doc_preview_recover_ok'
-  })
 
   // Settled loaded preview: disconnect + reconnect keeps the identical DOM guest with zero readiness churn.
   renderCount = 0
@@ -566,7 +552,6 @@ it('refreshes the contact baseline on ordinary reload so a genuine file error af
   setHosts([['env-6', 'live', 2]])
   const secondGuest = await waitForGuest(container, firstGuest)
   const { reload } = finishLoad(secondGuest, grantUrlFor(2))
-  api.telemetryTrack.mockClear()
 
   setHosts([['env-6', 'offline', 2]])
   setHosts([['env-6', 'live', 3]])
@@ -577,77 +562,6 @@ it('refreshes the contact baseline on ordinary reload so a genuine file error af
   expect(container.querySelector('webview')).toBe(secondGuest)
   expect(api.mintGrant).toHaveBeenCalledTimes(2)
   expect(api.revokeGrant).not.toHaveBeenCalledWith(grantIdFor(2))
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
-})
-
-it('does not record recovery ok when did-stop-loading precedes loadFailure on HTTP 404, and scopes pending telemetry to the document', async () => {
-  const api = stubApi()
-  useAppStore.setState({
-    startupWorktreeRefreshCompleted: true,
-    runtimeEnvironmentCatalogSettled: true,
-    runtimeEnvironmentCatalogHydrated: true,
-    worktreesByRepo: {
-      repo: [
-        makeRemoteWorktree('wt-telemetry', 'env-7'),
-        makeRemoteWorktree('wt-other', 'env-8', '/repo-other')
-      ]
-    },
-    runtimeStatusByEnvironmentId: statusMap(['env-7', 'connecting', 1], ['env-8', 'live', 1])
-  })
-
-  const view = renderRemote('telemetry-accuracy', 'wt-telemetry', 'env-7', {
-    filePath: '/repo/docs/missing.html',
-    relativePath: 'docs/missing.html'
-  })
-  setHosts([
-    ['env-7', 'live', 2],
-    ['env-8', 'live', 1]
-  ])
-
-  const guest = await waitForGuest(view.container)
-  failLoad(guest, api, 1, 'docs/missing.html', true)
-  expect(api.telemetryTrack).not.toHaveBeenCalledWith('remote_outcome_observed', {
-    key: 'doc_preview_recover_ok'
-  })
-  expect(api.telemetryTrack).toHaveBeenCalledTimes(1)
-  expect(api.telemetryTrack).toHaveBeenCalledWith('remote_outcome_observed', {
-    key: 'doc_preview_recover_fail'
-  })
-
-  // Wait on doc A while env-7 is connecting, then switch to doc B on live env-8.
-  api.telemetryTrack.mockClear()
-  setHosts([
-    ['env-7', 'connecting', 3],
-    ['env-8', 'live', 1]
-  ])
-  const rerenderDoc = (
-    wt: string,
-    worktreeRoot: string,
-    env: string,
-    filePath: string,
-    relativePath: string
-  ) =>
-    view.rerender(
-      wrap(remoteEl('telemetry-accuracy', wt, env, { filePath, relativePath, worktreeRoot }))
-    )
-  rerenderDoc('wt-telemetry', '/repo', 'env-7', '/repo/docs/waiting-a.html', 'docs/waiting-a.html')
-  rerenderDoc(
-    'wt-other',
-    '/repo-other',
-    'env-8',
-    '/repo-other/docs/ordinary-b.html',
-    'docs/ordinary-b.html'
-  )
-
-  const docBGuest = await waitFor(() => {
-    const webview = view.container.querySelector('webview')
-    if (!webview?.getAttribute('src')?.endsWith('/docs/ordinary-b.html')) {
-      throw new Error('Document B guest not attached')
-    }
-    return webview
-  })
-  finishLoad(docBGuest, docBGuest.getAttribute('src') ?? '')
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 })
 
 it('releases and remints cached grant when request location changes under the same previewId', async () => {
@@ -768,14 +682,12 @@ it('discards pending recovery telemetry when the same document is reassigned to 
   view.rerender(wrap(remoteEl('owner-reassign', 'wt-owner', 'env-b')))
   const guestB = await waitForGuest(view.container)
   finishLoad(guestB, grantUrlFor(1))
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 
   // Wait on connecting env-a on a second preview, then lose remote ownership -> must not emit recover_fail.
   const view2 = renderRemote('owner-lost', 'wt-lost', 'env-a')
   expect(view2.container.querySelector('webview')).toBeNull()
   view2.rerender(wrap(remoteEl('owner-lost', 'wt-lost', null)))
   await waitFor(() => expect(view2.container.querySelector('.animate-spin')).toBeNull())
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 })
 
 it('does not cover a healthy preview with unavailable when navigating to a missing sibling 404', async () => {
@@ -834,7 +746,7 @@ it('releases the stale grant immediately when worktree root becomes unresolvable
 })
 
 it('clears a pending entry recovery episode when a sibling navigation starts before stop', async () => {
-  const api = stubApi()
+  stubApi()
   seedWorktree('wt-sib-rec', 'env-sib-rec', 'connecting')
   const { container } = renderRemote('sibling-clears-pending', 'wt-sib-rec', 'env-sib-rec')
   expect(container.querySelector('webview')).toBeNull()
@@ -856,7 +768,6 @@ it('clears a pending entry recovery episode when a sibling navigation starts bef
     guest.dispatchEvent(new Event('did-stop-loading'))
   })
   expect(screen.queryByText('Preview unavailable')).toBeNull()
-  expect(api.telemetryTrack).not.toHaveBeenCalled()
 })
 
 it('requires a valid matching orca-preview grant host and path in isEntryDocPreviewUrl', () => {

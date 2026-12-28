@@ -1,8 +1,5 @@
-import type { BrowserExtensionsBannerAssignmentReply } from '../../../shared/browser/extensions/browser-extensions-banner'
 import type { ResourceViewAdmission } from '../../../shared/diagnostics/resource-view-admission'
 import type { PerfNoticeSignals } from '../../../shared/diagnostics/perf-notice-signals'
-import type { TelemetryConsentState } from '../../../shared/telemetry/telemetry-consent-types'
-import type { OpenPerformanceCountInput } from '../../../shared/telemetry/schemas/telemetry-open-performance-schemas'
 import type { FrameMainWindowState } from '../../../shared/diagnostics/frame-window-state'
 import type { MemorySnapshot } from '../../../shared/diagnostics/process-stats-types'
 
@@ -39,6 +36,7 @@ export type MemoryApi = {
   onResourceWindowVisibility: (callback: (visible: boolean) => void) => () => void
 }
 
+/** Main retains upload payloads so the renderer cannot read or substitute arbitrary bytes. */
 export type DiagnosticsApi = {
   getStatus: () => Promise<DiagnosticsStatusPayload>
   collectBundle: (lookbackMinutes?: number) => Promise<DiagnosticsBundlePayload>
@@ -47,21 +45,4 @@ export type DiagnosticsApi = {
   uploadBundle: (bundleSubmissionId: string) => Promise<DiagnosticsUploadPayload>
   deleteBundle: (ticketId: string) => Promise<void>
   readFrameWindowState: () => Promise<FrameMainWindowState>
-}
-
-export type TelemetryApi = {
-  /** Use lib/telemetry.ts; true means captured/already recorded today, void is a legacy reply. */
-  telemetryTrack: (name: string, props: Record<string, unknown>) => Promise<boolean | void>
-  /** Main permits at most five consent mutations per session. */
-  telemetrySetOptIn: (optedIn: boolean) => Promise<void>
-  /** Main retains upload payloads so the renderer cannot read or substitute arbitrary bytes. */
-  diagnostics: DiagnosticsApi
-  telemetryGetConsentState: () => Promise<TelemetryConsentState>
-  /** Asks main which browser extensions banner this install follows. */
-  telemetryAssignBrowserExtensionsBanner: () => Promise<BrowserExtensionsBannerAssignmentReply>
-  /** Banner dismissal opts in without emitting telemetry_opted_in; shares the consent rate limit. */
-  telemetryAcknowledgeBanner: () => Promise<void>
-  /** Present only in sampled full windows; counts one chat or workspace open outcome. */
-  telemetryCountOpen?: (count: OpenPerformanceCountInput) => void
-  memory: MemoryApi
 }

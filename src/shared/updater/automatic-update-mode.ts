@@ -1,8 +1,9 @@
 import type { AgentCliAutoUpdateDefault, AgentCliUpdateMode } from './agent-cli-update-mode'
 
-export const AUTOMATIC_UPDATE_MODES = ['off', 'notify', 'auto'] as const
+/** `auto` stays readable for settings that official builds saved; it is never offered here. */
+export type AutomaticUpdateMode = 'off' | 'notify' | 'auto'
 
-export type AutomaticUpdateMode = (typeof AUTOMATIC_UPDATE_MODES)[number]
+export const AUTOMATIC_UPDATE_MODES: readonly AutomaticUpdateMode[] = ['off', 'notify']
 
 export type UpdateGlobalSettings = {
   /** Days a release must be public before Orca offers it; absent/0 offers releases immediately. */
@@ -17,26 +18,13 @@ export type UpdateGlobalSettings = {
   agentCliAutoUpdateDefault?: AgentCliAutoUpdateDefault
 }
 
-function isAutomaticUpdateMode(value: unknown): value is AutomaticUpdateMode {
-  return value === 'off' || value === 'notify' || value === 'auto'
-}
-
+/** Official updates only remind this build, so a saved or synced `auto` reads as `notify`. */
 export function normalizeAutomaticUpdateMode(
   mode: unknown,
   legacyAutomaticUpdates?: boolean
 ): AutomaticUpdateMode {
-  const explicitMode = isAutomaticUpdateMode(mode) ? mode : null
-  if (!explicitMode) {
-    return legacyAutomaticUpdates === true ? 'auto' : 'notify'
-  }
-  if (
-    typeof legacyAutomaticUpdates === 'boolean' &&
-    legacyAutomaticUpdates !== (explicitMode === 'auto')
-  ) {
-    // Older builds only write the legacy boolean, so disagreement means it was written later.
-    return legacyAutomaticUpdates ? 'auto' : 'notify'
-  }
-  return explicitMode
+  // Older builds only write the legacy boolean, so a disagreeing `true` was written after `off`.
+  return mode === 'off' && legacyAutomaticUpdates !== true ? 'off' : 'notify'
 }
 
 export function resolveAutomaticUpdateMode(

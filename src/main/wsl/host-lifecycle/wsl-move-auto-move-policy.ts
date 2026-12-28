@@ -101,11 +101,6 @@ export function wslMoveAutoMoveNarrowedPast(bucket: number | null): boolean {
   )
 }
 
-/** The percent this run allows after any live narrowing: 0 is off (or unconfirmed), 100 everyone. */
-export function wslMoveAutoMoveEffectivePercent(): number {
-  return confirmed ? Math.min(percentOf(atLaunch), liveCap ?? 100) : 0
-}
-
 /** This install's answer; a percent rollout buckets by the anonymous telemetry install id. */
 export function wslMoveAutoMovesBridgeProjectsFor(store: Store): boolean {
   return wslMoveAutoMovesBridgeProjectsForInstall(readInstallId(store))

@@ -14,6 +14,7 @@ import type { RequiredTeamRestart } from '../install/required-team-restart'
 import { isExternallyManagedLinuxInstall } from '../linux-package/linux-update-package-type'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import { beginMacUpdateDownload } from '../mac-install/updater-mac-install'
+import { isReminderOnlyFeed } from '../releases/official-release-reminder'
 import type { UpdateFeed } from '../releases/update-feed'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import type { AvailableUpdate } from './available-update'
@@ -168,6 +169,11 @@ export class UpdateDownloads {
     const version =
       status.current.state === 'available' ? status.current.version : available.version
     if (!version || teamRules.hold(version)) {
+      return
+    }
+    // Enforced in main: older renderers, paired clients and direct IPC must not install an official release.
+    if (isReminderOnlyFeed(feed.source)) {
+      recordUpdaterLifecycle('official_release_download_blocked', { version })
       return
     }
     // Enforce host installability in main for older renderers and direct IPC callers.

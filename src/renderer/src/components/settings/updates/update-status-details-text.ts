@@ -59,8 +59,8 @@ export function detailsText(
     case 'externally-managed':
       return status.state === 'available'
         ? t(
-            'auto.components.settings.GeneralUpdateSettingsSection.externallyManagedVersionAvailable',
-            'Version {{version}} is available. Update Orca through your system package manager — Orca cannot install this release itself.',
+            'settings.about.status.mergeUpstreamVersion',
+            'Official version {{version}} is out. Merge the upstream code and rebuild to get it.',
             { version: status.version }
           )
         : null

@@ -30,7 +30,6 @@ import { eventually } from '../../native-chat/agent-session-wire/host/testing/st
 import { StructuredAgentRegistry } from '../../native-chat/agent-session-wire/providers/structured-agent-registry'
 import { claudeAndCodexDeclared } from '../../native-chat/agent-session-wire/providers/testing/structured-agent-session-adapter-router.test-fixture'
 import type * as telemetryClient from '../../telemetry/client'
-import { validate } from '../../telemetry/validator'
 import type { AutomaticSwitchAdapter } from './automatic-switch-adapter'
 import { onwardAdapterMethods } from './automatic-switch-onward'
 import {
@@ -360,8 +359,6 @@ async function runModelRefusalFallback(
         result: 'turn_started',
         recover_ms_bucket: '<10s'
       })
-      expect(validate('automatic_account_switch_attempt', onwardAttempt!).ok).toBe(true)
-      expect(validate('automatic_account_switch_continued', onwardContinued!).ok).toBe(true)
     } else {
       await eventually(async () => {
         expect(store.getRecord(SESSION)?.lease.claimStatus).toBe('released')

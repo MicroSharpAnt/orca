@@ -5,7 +5,12 @@ import { UpdateCard } from './UpdateCard'
 export const available = defineFixture({
   width: 1280,
   store: {
-    updateStatus: { state: 'available', version: '1.4.246', changelog: null },
+    updateStatus: {
+      state: 'available',
+      version: '1.4.246',
+      changelog: null,
+      externallyManaged: true
+    },
     updateChangelog: null,
     updateCardCollapsed: false,
     dismissedUpdateVersion: null,

@@ -42,16 +42,6 @@ export async function reclaimOrchestrationFreePagesAtQuit(
   return { pages: before - free(), ms: Math.round(performance.now() - started) }
 }
 
-export type BeforeOrchestrationRetirement = (
-  filename: string | undefined,
-  lastPrunedAt: number | null,
-  signal: AbortSignal
-) => Promise<void>
-let beforeRetirementHook: BeforeOrchestrationRetirement | undefined
-export function setOrchestrationPreRetirementHook(hook?: BeforeOrchestrationRetirement): void {
-  beforeRetirementHook = hook
-}
-
 /** Prunes settled internal history every hour, at a tenth of the thread; free pages return at quit. */
 export class OrchestrationDbMaintenance {
   private readonly stopped = new AbortController()
@@ -138,9 +128,8 @@ export class OrchestrationDbMaintenance {
   }
 
   private async pass(): Promise<void> {
-    const lastPrunedAt = this.duePruneLastAt()
-    const pruned = lastPrunedAt !== undefined
-    if (pruned && !(await this.prune(lastPrunedAt))) {
+    const pruned = this.duePruneLastAt() !== undefined
+    if (pruned && !(await this.prune())) {
       return
     }
     if (this.filename && !this.leftoversRemoved) {
@@ -165,19 +154,7 @@ export class OrchestrationDbMaintenance {
   }
 
   /** False when stopped mid-way. */
-  private async prune(lastPrunedAt: number | null): Promise<boolean> {
-    if (beforeRetirementHook && !this.stopped.signal.aborted) {
-      await beforeRetirementHook(this.filename, lastPrunedAt, this.stopped.signal).catch(
-        (error) => {
-          if (!this.stopped.signal.aborted) {
-            console.warn('[orchestration] pre-retirement hook failed', error)
-          }
-        }
-      )
-      if (this.stopped.signal.aborted) {
-        return false
-      }
-    }
+  private async prune(): Promise<boolean> {
     const { pruneSettledChatOutputCopies } = await import('./settled-chat-output-copy-prune')
     if (this.stopped.signal.aborted) {
       return false

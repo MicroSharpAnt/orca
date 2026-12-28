@@ -15,6 +15,10 @@ const FIXED_NOW = Date.UTC(2026, 11, 1)
 vi.mock('electron', () => ({
   app: { isPackaged: true, getVersion: () => '2.0.0' }
 }))
+// The policy gate is under test here, not this build's reminder-only rule.
+vi.mock('../../../updater/releases/official-release-reminder', () => ({
+  isReminderOnlyFeed: () => false
+}))
 vi.mock('../../../updater/linux-package/linux-update-package-type', () => ({
   getLinuxPackageType: () => 'non-root'
 }))

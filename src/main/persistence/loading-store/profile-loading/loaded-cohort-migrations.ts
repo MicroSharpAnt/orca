@@ -319,8 +319,8 @@ export class LoadedCohortMigrationOperations {
         telemetry: {
           ...existing,
           existedBeforeTelemetryRelease: resolvedExistedBefore,
-          // Preserve explicit true, false and null; only absence uses the cohort default.
-          ...(savedChoice || leaveUnset ? {} : { optedIn: resolvedExistedBefore ? null : true }),
+          // Usage statistics are removed; save off so an official build opening this profile stays off too.
+          ...(savedChoice || leaveUnset ? {} : { optedIn: false }),
           installId: validId ? installId : randomUUID(),
           onboardingAgentSurfaceCohort: validId
             ? inherited

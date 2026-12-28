@@ -2624,7 +2624,6 @@
     },
     "automaticUpdates": {
       "title": "更新方式",
-      "description": "在背景檢查更新、自動安裝符合條件的更新，或關閉更新。",
       "saveFailed": "無法儲存自動更新設定。",
       "modeOff": "關閉",
       "modeNotify": "檢查",
@@ -3161,7 +3160,8 @@
         "details": "詳細資料",
         "copyDetails": "複製詳細資料",
         "copyFailed": "無法複製詳細資料。",
-        "downloadingPercent": "正在下載 {{percent}}"
+        "downloadingPercent": "正在下載 {{percent}}",
+        "mergeUpstreamVersion": "官方版本 {{version}} 已發布。請合併上游程式碼並重新建置，以取得該版本。"
       },
       "action": {
         "checkHeldNow": "立即檢查 {{version}}。你的延遲設定保持不變。",
@@ -4977,8 +4977,6 @@
         "225071c560": "實驗性",
         "e338c507c1": "用於故障排除的低階相容性設定。",
         "580a04cd81": "進階",
-        "8400cfe1c1": "匿名使用資料和遙測控制。",
-        "3618579df6": "隱私與遙測",
         "65ec7d1968": "由終端機啟動的開發者工具所需的 macOS 隱私存取權限。",
         "d91ae31fbd": "macOS 權限",
         "95a1886d94": "透過手機控制終端機和代理程式。",
@@ -5105,15 +5103,6 @@
       "CodexRestartChip": {
         "c72a5fb234": "重新啟動",
         "6133594b12": "保留舊帳戶"
-      },
-      "FirstLaunchBanner": {
-        "b9e1b966c7": "關閉通知",
-        "94cc673726": "知道了",
-        "fc5cc29955": "不參與",
-        "d1deebb050": "隱私權政策",
-        "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。你可隨時在「設定」->「隱私與遙測」中變更設定。",
-        "9784b4d7bc": "幫助我們決定下一步要建置什麼",
-        "fcbee32f08": "遙測通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "重新整理任務",
@@ -6261,7 +6250,6 @@
         "b1e390250d": "無法完成本機建置切換。",
         "d29740d175": "無法使用所選的建置。",
         "37d45c9ec1": "選擇其他建置",
-        "7f1a4c9e02": "你的系統套件管理員安裝了 Orca，因此請從那裡更新它 — Orca 本身無法安裝此版本。",
         "compatibilityModeFailed": "無法啟用相容模式。{{message}}",
         "moreSinceLastUpdate": "自上次更新以來另有 +{{count}} 個版本",
         "downloadingPercent": "下載中... {{percent}}%",
@@ -11338,8 +11326,7 @@
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "無法開始更新下載。",
           "ceb579abaf": "檢查應用程式更新並安裝較新的 Orca 版本。",
-          "6d27bd46e3": "檢查更新",
-          "externallyManagedVersionAvailable": "版本 {{version}} 已可使用。Orca 無法自行安裝此版本，請透過系統的套件管理程式更新。"
+          "6d27bd46e3": "檢查更新"
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "選擇工作區「開啟方式」選單中的應用程式。",
@@ -11737,14 +11724,6 @@
           "db3228e01a": "已開啟檢視檔案",
           "a2b3505c77": "已建立檢視檔案"
         },
-        "PrivacyPane": {
-          "36e0e2e63b": "環境變數。取消設定並重新啟動以重新啟用。",
-          "79a0f3c16c": "遙測已停用，因為設定了",
-          "e3970bbbf5": "由於設定了 CI 環境變數，遙測被停用。取消設定並重新啟動。",
-          "fe904ac984": "共用匿名使用資料",
-          "77410e0566": "隱私權政策",
-          "8bfdd23a88": "傳送匿名功能使用量與錯誤次數，協助改善 Orca。"
-        },
         "QuickCommandsList": {
           "noSearchMatches": "沒有命令與此搜尋相符。"
         },
@@ -12108,7 +12087,6 @@
           "8b017f2506": "實驗性",
           "499c1cd7f9": "用於故障排除的低階相容性設定。",
           "1c87f8d024": "進階",
-          "c1b43dc4e2": "匿名使用資料和遙測控制。",
           "9b83cc62c2": "從終端機啟動的開發工具所需的 macOS 隱私權限。",
           "65660d4548": "macOS 權限",
           "c6c01ac209": "透過手機控制終端機和代理程式。",
@@ -12163,7 +12141,6 @@
           "4198aae333": "AI 供應商帳戶",
           "3f3e11cb5d": "電腦控制",
           "084f34826d": "統計和用量",
-          "742ca66ea6": "隱私與遙測",
           "c2bb9fc528": "浮動工作區",
           "f1fddf7764": "輸入與編輯",
           "d60b7f0e58": "快速命令"
@@ -13976,34 +13953,12 @@
         },
         "privacy": {
           "search": {
-            "3922051573": "資料",
-            "e8bc614a18": "停用",
-            "d8191ae5ca": "環境變數",
-            "94e04427f6": "環境",
-            "664f1a8984": "持續整合",
-            "5854a5c752": "ci",
-            "69637f4dc4": "orca_telemetry_disabled",
-            "058550f6bc": "do_not_track",
-            "83a6cd79b3": "不追蹤",
-            "f7a2d9f137": "停用遙測傳輸的環境變數。",
-            "e058a3c98d": "遙測環境變數",
             "1686c07fee": "支援",
             "c0494ff48a": "診斷",
             "8b08f32366": "應用程式診斷和支援共用控制項。",
             "6d258d2ed6": "診斷",
             "ead1deded2": "分享",
-            "27a27b2f63": "選擇退出",
-            "4d4bb76bf4": "選擇加入",
-            "b021b9cb81": "匿名的",
-            "79c319948b": "用量",
-            "77d3180def": "遙測",
-            "b707cc3981": "透過傳送匿名功能使用事件來幫助改進 Orca。",
-            "2b5a5c312f": "posthog",
-            "4104f6f0f3": "分析",
-            "10124159f1": "隱私",
-            "aa3b794c17": "匿名產品使用資料、診斷和遙測控制。",
-            "a966af0840": "隱私與遙測",
-            "6776226be7": "共用匿名使用資料"
+            "10124159f1": "隱私"
           }
         },
         "quick": {
@@ -26773,7 +26728,6 @@
         }
       },
       "hostScope": {
-        "usageDataThisComputer": "此開關僅適用於這台電腦。Orca 透過 WSL 或 SSH 設定的伺服器本身不會傳送匿名使用資料。執行 Orca 應用程式的其他電腦有自己的開關。",
         "diagnosticsThisComputer": "此檔案涵蓋這台電腦上的 Orca，不包括 {{host}} 上的 Orca。",
         "loadFailed": "無法載入此主機的設定。",
         "updateHostToChange": "請更新 {{host}} 上的 Orca，才能在該處變更此設定。",
@@ -29458,7 +29412,8 @@
       "runningInstancesCheckFailed": "無法檢查是否有其他正在執行的 Orca 執行個體。Orca 會保持開啟，請再試一次。如果檢查一直失敗，請關閉其他 Orca 執行個體和在背景執行的 orca serve 伺服器，然後結束 Orca，讓更新在結束時安裝。完成後再重新開啟 Orca。",
       "serveRestartPrepareFailed": "無法準備由監管程式重新啟動伺服器。Orca 會繼續執行。",
       "serveNotSupervised": "這個 orca serve 行程不是由可處理更新的監管程式啟動的。請讓它繼續執行，並透過它的服務管理員更新 Orca。",
-      "serveUpdateIncomplete": "伺服器更新未完成：{{reason}}"
+      "serveUpdateIncomplete": "伺服器更新未完成：{{reason}}",
+      "officialReleaseReminderOnly": "這是自行維護的版本，官方更新僅作提醒。請合併上游程式碼並重新建置，以取得此版本。"
     },
     "automatic": {
       "downloading": "正在下載 Orca {{version}}…",

@@ -6,8 +6,8 @@ export function getAutomaticUpdatesSettingCopy(t: Translate = translate) {
   return {
     title: t('settings.automaticUpdates.title', 'Update behavior'),
     description: t(
-      'settings.automaticUpdates.description',
-      'Check for updates in the background, install eligible updates automatically or turn updates off.'
+      'settings.automaticUpdates.modeNotifyDescription',
+      'Checks in the background and notifies you when an update is ready.'
     )
   }
 }

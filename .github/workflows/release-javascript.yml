@@ -18,9 +18,6 @@ on:
         value: ${{ jobs.bundle.outputs.supported }}
       source_sha:
         value: ${{ jobs.bundle.outputs.source_sha }}
-    secrets:
-      ORCA_POSTHOG_WRITE_KEY:
-        required: false
 
 permissions:
   contents: read
@@ -106,7 +103,6 @@ jobs:
           ORCA_BUILD_IDENTITY: ${{ steps.identity.outputs.value }}
           ORCA_RELEASE_JAVASCRIPT_BUILD_IDENTITY: ${{ inputs.dev_build && 'dev' || '' }}
           ORCA_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
-          ORCA_POSTHOG_WRITE_KEY: ${{ !inputs.dev_build && secrets.ORCA_POSTHOG_WRITE_KEY || '' }}
         run: pnpm run '${{ steps.source.outputs.build }}'
 
       - wait: webkit-install

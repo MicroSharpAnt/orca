@@ -14,6 +14,7 @@ import type { InstallHandoff } from '../install/install-handoff'
 import type { InstallRequests } from '../install/install-requests'
 import type { MacStagingWatch } from '../install/mac-staging-watch'
 import { hasAppImagePathEnvironment } from '../linux-package/appimage-runtime-identity'
+import { isReminderOnlyFeed } from '../releases/official-release-reminder'
 import type { UpdateFeed } from '../releases/update-feed'
 import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateDownloads } from './update-downloads'
@@ -25,7 +26,7 @@ export class RemoteServerUpdates {
   constructor(
     private readonly updater: {
       settings: Pick<UpdaterSettings, 'installMode'>
-      feed: Pick<UpdateFeed, 'isSelectingBuild'>
+      feed: Pick<UpdateFeed, 'isSelectingBuild' | 'source'>
       status: Pick<UpdateStatusPublisher, 'current' | 'pendingInstallVersion'>
       teamRules: Pick<TeamUpdateRules, 'hold'>
       macStaging: Pick<MacStagingWatch, 'version'>
@@ -38,7 +39,7 @@ export class RemoteServerUpdates {
   ) {}
 
   support(): RemoteServerUpdateSupport {
-    const { settings, installs, isUpdaterReady } = this.updater
+    const { settings, feed, installs, isUpdaterReady } = this.updater
     if (!app.isPackaged) {
       return {
         installMode: settings.installMode,
@@ -55,6 +56,7 @@ export class RemoteServerUpdates {
     }
     const linuxPackageType = installs.selfInstallablePackageType()
     if (
+      isReminderOnlyFeed(feed.source) ||
       linuxPackageType === null ||
       // Without $APPIMAGE (e.g. a distro package of the extracted tree) the native updater is
       // inactive: its checks resolve with no result, which clients would read as "up to date".

@@ -45,27 +45,22 @@ async function completeOnboarding(page: Page): Promise<void> {
 }
 
 async function assertSettingsBoundary(page: Page): Promise<void> {
-  const { before, after, consent } = await page.evaluate(async () => {
+  const { before, after } = await page.evaluate(async () => {
     const before = (await window.api.settings.get()).telemetry!
     const after = await window.api.settings.set({
       telemetry: {
         ...before,
         installId: 'renderer',
-        optedIn: false,
+        optedIn: true,
         onboardingAgentSurfaceCohort: 'control'
       },
       theme: 'dark'
     })
-    await window.api.telemetrySetOptIn(false)
-    return { before, after, consent: (await window.api.settings.get()).telemetry }
+    return { before, after }
   })
   expect(after.theme).toBe('dark')
   expect(after.telemetry).toEqual(before)
-  expect(consent).toMatchObject({
-    installId: before.installId,
-    onboardingAgentSurfaceCohort: 'treatment',
-    optedIn: false
-  })
+  expect(before).toMatchObject({ onboardingAgentSurfaceCohort: 'treatment', optedIn: false })
 }
 
 async function assertHydrationGuard(page: Page): Promise<void> {

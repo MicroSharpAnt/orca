@@ -14,15 +14,6 @@ import type {
 import { orcaRootTraceAtEntry, type OrcaRootTrace } from './orca-root-trace'
 import { reportAgentHookFailure } from './agent-hook-failure-sink'
 
-export type AgentHookBirthCheckResult =
-  | { check: 'new'; check_reason: 'clean' }
-  | { check: 'existing'; check_reason: 'orca_trace' | 'hooks_found' }
-  | { check: 'unknown'; check_reason: 'unreadable' | 'timeout' | 'trace_unknown' }
-
-const birthCheckResults = new WeakMap<object, AgentHookBirthCheckResult>()
-export const agentHookBirthCheckResult = (store: object): AgentHookBirthCheckResult | undefined =>
-  birthCheckResults.get(store)
-
 // Only a first launch pays this, and those are often busy.
 const FOOTPRINT_WAIT_MS = 5_000
 
@@ -244,28 +235,14 @@ export function startAgentHookBirthProof(
   }
   const rootTrace = options.rootTrace ?? orcaRootTraceAtEntry()
   if (rootTrace !== 'absent') {
-    birthCheckResults.set(
-      store,
-      rootTrace === 'present'
-        ? { check: 'existing', check_reason: 'orca_trace' }
-        : { check: 'unknown', check_reason: 'trace_unknown' }
-    )
     return null
   }
   return trackAgentHookBirthProof(
-    checkFootprint(options).then(async ({ footprint, timedOut }) => {
+    checkFootprint(options).then(async ({ footprint }) => {
       console.log(`[agent-hooks] new-profile check: existing hooks ${footprint}`)
       if (isHookStartupQuitting(store)) {
         return
       }
-      birthCheckResults.set(
-        store,
-        footprint === 'absent'
-          ? { check: 'new', check_reason: 'clean' }
-          : footprint === 'present'
-            ? { check: 'existing', check_reason: 'hooks_found' }
-            : { check: 'unknown', check_reason: timedOut ? 'timeout' : 'unreadable' }
-      )
       if (footprint === 'absent') {
         await commitAdmission(store, true)
       }

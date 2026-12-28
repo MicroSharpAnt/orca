@@ -3,11 +3,8 @@ import { tmpdir } from 'node:os'
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE as CONTINUE_PROMPT } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
-import { getDefaultSettings } from '#shared/orca-profiles/constants'
-import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { AgentPaneChange } from '../../../agent-hooks/observations/agent-transition-detector'
 import { GOOD_PANE, PANE } from '../../../agent-hooks/server/testing/server.test-fixtures'
-import type { Store } from '../../../persistence/loading-store/store'
 import type {
   AutomaticAccountSwitchCut,
   AutomaticAccountSwitchResult,
@@ -15,8 +12,6 @@ import type {
   AutomaticSwitchProvider,
   AutomaticSwitchTerminalPane
 } from '../../../providers/accounts/automatic-switch-adapter'
-import { initTelemetry, shutdownTelemetry } from '../../../telemetry/client'
-import { validate } from '../../../telemetry/validator'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerPresence } from '../../orchestration/db/worker-presence/worker-presence-store'
 import { TerminalWorkerTurnStops } from '../../orchestration/workers/turn-stops/terminal-worker-turn-stops'
@@ -46,10 +41,6 @@ import { TerminalUsageLimit } from './terminal-usage-limit'
 
 type CapturedTelemetry = { event: string; properties: Record<string, unknown> }
 const { capturedTelemetry } = vi.hoisted(() => {
-  Object.assign(globalThis, {
-    ORCA_BUILD_IDENTITY: 'stable',
-    ORCA_POSTHOG_WRITE_KEY: 'phc_test_key'
-  })
   const captured: CapturedTelemetry[] = []
   return { capturedTelemetry: captured }
 })
@@ -62,15 +53,11 @@ vi.mock('#shared/app-lifecycle/app-environment', () => ({
   }),
   hasAppEnvironment: () => true
 }))
-vi.mock('posthog-node', () => ({
-  PostHog: class {
-    optedOut = false
-    capture = (msg: CapturedTelemetry) => void capturedTelemetry.push(msg)
-    optIn = () => Promise.resolve()
-    optOut = () => Promise.resolve()
-    on = () => () => {}
-    flush = () => Promise.resolve()
-    shutdown = () => Promise.resolve()
+vi.mock('../../../telemetry/client', () => ({
+  isTelemetryEnabled: () => true,
+  track: (event: string, properties: Record<string, unknown>) => {
+    capturedTelemetry.push({ event, properties })
+    return true
   }
 }))
 
@@ -335,7 +322,7 @@ describe('TerminalUsageLimit', () => {
         })
         const reports = () => db.runDeliveries.getUnreadRunMailbox(run.id, 20, ['escalation'])
         if (early) {
-          await withTelemetryCapture(true, async () => {
+          await withTelemetryCapture(async () => {
             await observeLimitThenMove(row, h.trigger, (change) => stops.observe(change))
             expect(capturedTelemetry.map((e) => e.event)).toEqual([
               'automatic_account_switch_limit_reached',
@@ -424,42 +411,10 @@ const REFUSED_ORG = 'API Error: 403 This conversation belongs to another organiz
 const LOGIN_EXPIRED = 'Login expired · Please run /login'
 
 async function withTelemetryCapture(
-  optedIn: boolean,
   run: (continued: () => CapturedTelemetry[]) => Promise<void>
 ): Promise<void> {
-  for (const k of ['DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED', 'CI', 'GITHUB_ACTIONS']) {
-    vi.stubEnv(k, undefined)
-  }
   capturedTelemetry.length = 0
-  const defaults = getDefaultSettings('/tmp')
-  let settings: GlobalSettings = {
-    ...defaults,
-    telemetry: {
-      ...defaults.telemetry,
-      installId: '11111111-1111-4111-8111-111111111111',
-      optedIn,
-      existedBeforeTelemetryRelease: false
-    }
-  }
-  const storeObj = {
-    getSettings: () => settings,
-    updateSettings: (p: Partial<GlobalSettings>) => void (settings = { ...settings, ...p }),
-    getActivityBarPosition: () => 'left' as const
-  }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal Store test double for telemetry capture
-  const store = storeObj as unknown as Store
-  const starts: (() => void)[] = []
-  initTelemetry(store, (fn) => (starts.push(fn), () => {}))
-  starts[0]?.()
-  await new Promise<void>((resolve) => setImmediate(resolve))
-  try {
-    await run(() =>
-      capturedTelemetry.filter((e) => e.event === 'automatic_account_switch_continued')
-    )
-  } finally {
-    await shutdownTelemetry()
-    vi.unstubAllEnvs()
-  }
+  await run(() => capturedTelemetry.filter((e) => e.event === 'automatic_account_switch_continued'))
 }
 
 describe('TerminalUsageLimit Claude refusal and onward gate', () => {
@@ -470,7 +425,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
       { message: 'API Error: 403 QA policy refuses this conversation' },
       { message: 'Please run /login · API Error: 401 OAuth token has expired', worker: true }
     ]) {
-      await withTelemetryCapture(true, async (events) => {
+      await withTelemetryCapture(async (events) => {
         const g = await createClaudeHookGate()
         try {
           await g.triggerQuotaOnA(PANE)
@@ -504,7 +459,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
   })
 
   it('continues on C once for proved sign-out after resume/prompt before acceptance and ignores late old stops', async () => {
-    await withTelemetryCapture(true, async (events) => {
+    await withTelemetryCapture(async (events) => {
       const g = await createClaudeHookGate()
       try {
         await g.triggerQuotaOnA(PANE)
@@ -540,7 +495,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
     })
   })
 
-  it('keeps B on refusal, emits one strict telemetry event (none on opt-out), and reports worker once', async () => {
+  it('keeps B on refusal, records one refusal, and reports worker once', async () => {
     const cases: [string, 'request_refused' | 'upstream_error' | 'auth_unconfirmed'][] = [
       [`Please run /login · ${REFUSED_ORG}`, 'request_refused'],
       ['API Error: 403 Just a moment', 'request_refused'],
@@ -552,7 +507,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
       ['Invalid API key · Fix external API key', 'auth_unconfirmed']
     ]
     for (const [idx, [message, expectedReason]] of cases.entries()) {
-      await withTelemetryCapture(true, async (events) => {
+      await withTelemetryCapture(async (events) => {
         const g = await createClaudeHookGate()
         const db = idx === 0 ? new OrchestrationDb(':memory:') : null
         try {
@@ -628,10 +583,6 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
             result: 'failed_other',
             reason: expectedReason
           })
-          expect(validate('automatic_account_switch_continued', props).ok).toBe(true)
-          expect(validate('automatic_account_switch_continued', { ...props, message }).ok).toBe(
-            false
-          )
           expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
           if (db) {
             const mailbox = db.runDeliveries.getUnreadRunMailbox(runId, 20, ['escalation'])
@@ -647,21 +598,10 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
         }
       })
     }
-    await withTelemetryCapture(false, async (events) => {
-      const g = await createClaudeHookGate()
-      try {
-        await g.triggerQuotaOnA(PANE)
-        await g.followupAndAccept(PANE, 0)
-        await g.stopAuth(PANE, REFUSED_ORG)
-        expect(events()).toHaveLength(0)
-      } finally {
-        g.cleanup()
-      }
-    })
   })
 
   it('does not arm a delivery superseded by working activity during the cleared gap', async () => {
-    await withTelemetryCapture(true, async (events) => {
+    await withTelemetryCapture(async (events) => {
       const g = await createClaudeHookGate()
       try {
         await g.triggerQuotaOnA(PANE)
@@ -685,7 +625,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
   })
 
   it('keeps the refused terminal and its follower on B when only the follower expires', async () => {
-    await withTelemetryCapture(true, async (events) => {
+    await withTelemetryCapture(async (events) => {
       const g = await createClaudeHookGate([PANE, GOOD_PANE])
       try {
         await g.triggerQuotaOnA(PANE)

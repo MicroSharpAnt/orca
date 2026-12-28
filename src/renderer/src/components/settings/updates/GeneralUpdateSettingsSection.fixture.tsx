@@ -51,7 +51,8 @@ export const checking = about({ state: 'checking', userInitiated: true })
 export const available = about({
   state: 'available',
   version: NEXT,
-  changelog: null
+  changelog: null,
+  externallyManaged: true
 })
 export const availableNarrow = narrow(available)
 export const downloading = about({ state: 'downloading', version: NEXT, percent: 42 })

@@ -16,6 +16,8 @@ vi.mock('electron', async () => {
     powerMonitor: new EventEmitter()
   }
 })
+// Only a local build is installable here; it stages the same way, so let the mocked release feed through.
+vi.mock('../releases/official-release-reminder', () => ({ isReminderOnlyFeed: () => false }))
 vi.mock('./shipit-leftover-recovery', () => ({ prepareThisProcessShipItStaging: () => null }))
 vi.mock('./macos-shipit-scheduling', () => ({ configureMacShipItScheduling: () => {} }))
 vi.mock('../install/mac-install-preflight', () => ({ preflightMacInstall: async () => true }))

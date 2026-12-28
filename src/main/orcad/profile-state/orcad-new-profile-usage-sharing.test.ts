@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import type { Store } from '../../persistence/loading-store/store'
-import { resolveConsent } from '../../telemetry/consent'
 import { createOrcadProfileStateStartup } from './orcad-profile-state-startup'
 
 let root: string
@@ -61,31 +60,27 @@ async function openThenClose<T>(
 const openAsDesktop = <T>(userDataPath: string, read: (store: Store) => T): Promise<T> =>
   openThenClose(userDataPath, read, true)
 
-it('stores no usage-sharing choice for a new server profile, and a desktop still applies its default', async () => {
+it('stores no usage-sharing choice for a new server profile, and a desktop then saves it off', async () => {
   const userDataPath = newUserData()
-  for (const name of ['CI', 'GITHUB_ACTIONS', 'DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']) {
-    vi.stubEnv(name, undefined)
-  }
   const first = await openThenClose(userDataPath, (store) => store.getSettings())
   expect(first.telemetry).not.toHaveProperty('optedIn')
-  expect(resolveConsent(first).effective).toBe('pending_banner')
 
   const restarted = await openThenClose(userDataPath, (store) => store.getSettings().telemetry)
   expect(restarted).toEqual(first.telemetry)
 
   const desktop = await openAsDesktop(userDataPath, (store) => store.getSettings().telemetry)
-  expect(desktop).toEqual({ ...first.telemetry, optedIn: true })
+  expect(desktop).toEqual({ ...first.telemetry, optedIn: false })
 
   // Once saved, a choice survives a server opening the profile again.
   expect(await openThenClose(userDataPath, (store) => store.getSettings().telemetry?.optedIn)).toBe(
-    true
+    false
   )
 })
 
-it('keeps the desktop default when the desktop backend core creates the profile', async () => {
+it('saves usage sharing off when the desktop backend core creates the profile', async () => {
   const optedIn = await openAsDesktop(
     newUserData(),
     (store) => store.getSettings().telemetry?.optedIn
   )
-  expect(optedIn).toBe(true)
+  expect(optedIn).toBe(false)
 })

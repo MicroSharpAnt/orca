@@ -9,14 +9,14 @@ function isAnimatedGif(url: string | undefined): boolean {
   return typeof url === 'string' && url.toLowerCase().endsWith('.gif')
 }
 
-/** A package manager owns this install: the release is real but Orca can never apply it here. */
+/** The release is real, but this build only reminds: it arrives by merging upstream, never by installing. */
 function ExternallyManagedNote(): React.JSX.Element {
   const t = useTranslate()
   return (
     <p className="text-xs leading-relaxed text-muted-foreground">
       {t(
-        'auto.components.UpdateCard.7f1a4c9e02',
-        'Your system package manager installed Orca, so update it from there — Orca cannot install this release itself.'
+        'updates.failure.officialReleaseReminderOnly',
+        'This self-maintained build only reminds you about official releases. Merge the upstream code and rebuild to get this version.'
       )}
     </p>
   )

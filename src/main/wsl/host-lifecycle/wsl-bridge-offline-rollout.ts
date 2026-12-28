@@ -134,11 +134,6 @@ export function adoptWslBridgeOffline(on: boolean): void {
   noteWslBridgeOffline(on)
 }
 
-/** Why the bridge stays on this run; null while offline, held, or not decided yet. */
-export function wslBridgeStaysOnReason(): WslBridgeStaysOnReason | null {
-  return staysOn ?? stage2Refusal?.() ?? null
-}
-
 /** This run's state for the daily snapshot; never the install id or bucket behind it. */
 export function wslBridgeOfflineState(): WslBridgeOfflineState {
   if (launchPercent <= 0) {

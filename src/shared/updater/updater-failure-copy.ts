@@ -40,6 +40,8 @@ export const UPDATER_FAILURE_COPY = {
     'The downloaded package is not at a usable path, so Orca cannot build a safe install command. Show the package and install it with your package manager.',
   linuxPackageMarkerUnusable:
     'Orca could not verify the installed Linux package format, so it will not install this update automatically. Download the update from the official release page and install it manually.',
+  officialReleaseReminderOnly:
+    'This self-maintained build only reminds you about official releases. Merge the upstream code and rebuild to get this version.',
   linuxPackageExternallyManaged:
     'This copy of Orca is managed by your system package manager, so Orca cannot install updates itself. Update Orca through your distribution instead.',
   linuxPackageManualInstall: 'Quit Orca before running the system package install command.',

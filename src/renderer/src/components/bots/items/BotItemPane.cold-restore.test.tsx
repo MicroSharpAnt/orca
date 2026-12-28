@@ -36,7 +36,6 @@ vi.mock('./activity/BotItemActivityList', () => ({
 }))
 
 const list = loadedBotItemWalkList(groupBotsItems([], 0))
-const telemetryTrack = vi.fn(async () => true)
 
 function Panel({ botKey, openUid }: { botKey: string; openUid?: string }) {
   const walk = useBotItemWalk(list, botKey)
@@ -84,8 +83,7 @@ function rpcError(code: RuntimeRpcFailure['error']['code']): RuntimeRpcCallError
 
 beforeEach(() => {
   showBotItem.mockReset()
-  telemetryTrack.mockClear()
-  vi.stubGlobal('api', { telemetryTrack })
+  vi.stubGlobal('api', {})
   localStorage.clear()
 })
 
@@ -125,10 +123,6 @@ describe('BotItemPane cold restore', () => {
     await act(async () => remountRead.resolve({ item, events: [], earlierCursor: null }))
     await waitFor(() => expect(screen.getByTestId('item-title').textContent).toBe('Track release'))
     expect(document.activeElement).toBe(composer)
-    expect(telemetryTrack).toHaveBeenCalledExactlyOnceWith('bot_item_restore_outcome', {
-      panel: 'bot',
-      result: 'shown'
-    })
 
     act(() => screen.getByRole('button', { name: 'Open' }).click())
     expect(document.activeElement?.closest('[data-bot-item-pane]')).not.toBeNull()
@@ -167,10 +161,6 @@ describe('BotItemPane cold restore', () => {
       expect(localStorage.getItem(OPEN_BOT_ITEM_STORAGE_KEY)).toBe(
         result === 'read_failed' ? saved : null
       )
-      expect(telemetryTrack).toHaveBeenCalledExactlyOnceWith('bot_item_restore_outcome', {
-        panel: 'bot',
-        result
-      })
     }
   )
 
@@ -181,6 +171,5 @@ describe('BotItemPane cold restore', () => {
     render(host(botKey, 'uid-gone'))
     act(() => screen.getByRole('button', { name: 'Open' }).click())
     expect(await screen.findByText('This item was deleted.')).toBeTruthy()
-    expect(telemetryTrack).not.toHaveBeenCalled()
   })
 })

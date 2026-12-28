@@ -1,10 +1,5 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import {
-  isOrcadUncountedTerminalsDeferral,
-  isOrcadUpdateChatsDeferral,
-  ORCAD_UPDATE_TERMINALS_RUNNING_CODE
-} from '../../remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 
 const UPDATE_REASONS = [
   'none',
@@ -83,7 +78,6 @@ const SOURCES = ['ssh_managed', 'supervised_orcad', 'interactive', 'unknown'] as
 export type RemoteServerUpdateSource = (typeof SOURCES)[number]
 export type RemoteServerUpdateReason = (typeof UPDATE_REASONS)[number]
 export type RemoteUploadFailureCategory = (typeof UPLOAD_FAILS)[number]
-export type RemoteOutcomeHostCounterKey = (typeof HOST_KEYS)[number]
 export type RemoteOutcomeRendererCounterKey = (typeof RENDERER_KEYS)[number]
 export const REMOTE_OUTCOME_COUNTER_KEYS = [
   ...HOST_KEYS,
@@ -92,13 +86,6 @@ export const REMOTE_OUTCOME_COUNTER_KEYS = [
 ] as const
 export type RemoteOutcomeCounterKey = (typeof REMOTE_OUTCOME_COUNTER_KEYS)[number]
 export const REMOTE_OUTCOME_MAX_DAILY_COUNT = 1_000_000
-export const classifyManagedUpdateDeferral = (code: string): RemoteServerUpdateReason =>
-  isOrcadUpdateChatsDeferral(code)
-    ? 'chat_handoff'
-    : code === ORCAD_UPDATE_TERMINALS_RUNNING_CODE || isOrcadUncountedTerminalsDeferral(code)
-      ? 'live_terminals'
-      : 'managed_deferred'
-
 const optCount = () => z.number().int().positive().max(REMOTE_OUTCOME_MAX_DAILY_COUNT).optional()
 type CounterShape = Record<RemoteOutcomeCounterKey, ReturnType<typeof optCount>>
 export const remoteOutcomesEventSchemas = {

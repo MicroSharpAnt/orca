@@ -91,10 +91,10 @@ export function buildRemoteSettingsSections(
       : []),
     {
       id: 'privacy',
-      title: t('auto.hooks.useSettingsNavigationMetadata.3618579df6', 'Privacy & Telemetry'),
+      title: t('settings.pages.privacySecurity', 'Privacy & security'),
       description: t(
-        'auto.hooks.useSettingsNavigationMetadata.8400cfe1c1',
-        'Anonymous usage data and telemetry controls.'
+        'auto.components.settings.privacy.search.8b08f32366',
+        'App diagnostics and support sharing controls.'
       ),
       icon: Lock,
       searchEntries: getPrivacyPaneSearchEntries(),

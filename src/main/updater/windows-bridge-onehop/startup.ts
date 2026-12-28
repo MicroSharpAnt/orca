@@ -15,6 +15,7 @@ import {
 } from '../lifecycle/electron-updater-proxy-session'
 import { resolveWindowsUpdateInstallDirectory } from '../lifecycle/windows-update-install-directory'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
+import { isReminderOnlyFeed } from '../releases/official-release-reminder'
 import { resolveDefaultReleaseFeed } from '../releases/resolve-default-release-feed'
 import { getEmergencyUpdateFloor } from '../releases/updater-emergency-policy'
 import { applyEmergencyUpdateFloor } from '../releases/updater-release-policy'
@@ -31,6 +32,10 @@ import { readOneHopState, writeOneHopState } from './trigger'
 export async function runWindowsBridgeOneHopStartup(
   originVersion: string
 ): Promise<'installing' | 'continue'> {
+  // This silent startup install always targets an official release.
+  if (isReminderOnlyFeed('release')) {
+    return 'continue'
+  }
   try {
     const userDataPath = getCanonicalUserDataPath()
     const currentVersion = app.getVersion()

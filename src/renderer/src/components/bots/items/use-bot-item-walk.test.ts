@@ -15,7 +15,6 @@ import { botHostKey } from '../../../../../shared/bots/hosts/bot-host-key'
 import { makeTestBotItem } from '../../../../../shared/bots/items/bot-item.test-fixture'
 import type { BotItem } from '../../../../../shared/bots/items/bot-items'
 import type { BotItemGroups } from '../../../../../shared/bots/bot-item-groups'
-import { botItemRestoreOutcomeSchema } from '../../../../../shared/telemetry/schemas/telemetry-native-feature-event-schemas'
 import { fixtureCos } from '@/component-fixtures/fixture-bot-panel'
 import { useColdRestoreReconnect, useGroupOpenItemOwner } from './bot-item-cold-restore'
 import type * as WalkModule from './use-bot-item-walk'
@@ -68,11 +67,8 @@ async function freshWalkModule(): Promise<typeof WalkModule> {
   return import('./use-bot-item-walk')
 }
 
-const telemetryTrack = vi.fn<(name: string, props: unknown) => Promise<boolean>>(async () => true)
-
 beforeEach(() => {
-  telemetryTrack.mockClear()
-  vi.stubGlobal('api', { telemetryTrack })
+  vi.stubGlobal('api', {})
 })
 
 afterEach(() => {
@@ -130,7 +126,6 @@ it('reopens after restart without rewriting and remembers Back across restart', 
   expect(localStorage.getItem(storage)).toBeNull()
   second.unmount()
   expect(mount(key, (await freshWalkModule()).useBotItemWalk).result.current.uid).toBeNull()
-  expect(telemetryTrack).not.toHaveBeenCalled()
 })
 
 function denied(): never {
@@ -241,7 +236,6 @@ it('clears a skipped saved selection before an unresolved switch closes', async 
   expect(localStorage.getItem(storage)).toBeNull()
   panel.unmount()
   expect(mount(key, (await freshWalkModule()).useBotItemWalk).result.current.uid).toBeNull()
-  expect(telemetryTrack).not.toHaveBeenCalled()
 })
 
 it('preserves another window’s selection on late missing cleanup and automatic close', async () => {
@@ -390,7 +384,6 @@ it('restores under a current member when the saved owner left, while preferring 
     coldPhase: 'cold_pending'
   })
   expect(saved()['group:reassigned']).toEqual({ uid: 'old', ownerKey: ownerB })
-  expect(telemetryTrack).not.toHaveBeenCalled()
   reassigned.unmount()
 
   for (const [key, bot] of [
@@ -398,17 +391,12 @@ it('restores under a current member when the saved owner left, while preferring 
     ['group:removed-c', removed],
     ['group:removed-a', members[0]]
   ] as const) {
-    telemetryTrack.mockClear()
     seed(key, 'old', ownerA)
     const gone = mountGroup(key, onlyB, bot)
     expect(gone.result.current.coldPhase).toBe('cold_pending')
     gone.rerender('ready')
     expect(gone.result.current).toMatchObject({ uid: null, openBot: null, coldPhase: null })
     expect(saved()[key]).toBeUndefined()
-    expect(telemetryTrack).toHaveBeenCalledExactlyOnceWith('bot_item_restore_outcome', {
-      panel: 'group',
-      result: 'member_removed'
-    })
     gone.unmount()
   }
   seed('group:empty', 'old', ownerA)
@@ -457,19 +445,11 @@ it('keeps a reassigned off-page owner through pending and warm remounts', () => 
   expect(pending.result.current.openBot).toBe(members[1])
   act(() => pending.result.current.settleColdRestore('shown'))
   expect(pending.result.current).toMatchObject({ coldPhase: 'settled', ownerKey: ownerB })
-  expect(telemetryTrack).toHaveBeenCalledExactlyOnceWith('bot_item_restore_outcome', {
-    panel: 'group',
-    result: 'shown'
-  })
-  expect(botItemRestoreOutcomeSchema.safeParse(telemetryTrack.mock.calls[0]?.[1]).success).toBe(
-    true
-  )
   pending.unmount()
   const warm = mountGroup(key).result
   expect(warm.current).toMatchObject({ uid: 'old', coldPhase: null, ownerKey: ownerB })
   expect(warm.current.openBot).toBe(members[1])
   act(() => warm.current.settleColdRestore('shown'))
-  expect(telemetryTrack).toHaveBeenCalledTimes(1)
   act(() => warm.current.markGone('old'))
   expect(saved()[key]).toBeUndefined()
 })
@@ -496,10 +476,6 @@ function deferred(key: string, reason: 'offline' | 'read_failed', live = false) 
   act(() => panel.result.current.settleColdRestore(reason))
   expect(panel.result.current).toMatchObject({ uid: null, coldPhase: 'cold_deferred' })
   expect(saved()[key]).toEqual({ uid: 'old' })
-  expect(telemetryTrack).toHaveBeenCalledExactlyOnceWith('bot_item_restore_outcome', {
-    panel: 'bot',
-    result: reason
-  })
   return panel
 }
 
@@ -511,7 +487,6 @@ it.each(['offline', 'read_failed'] as const)(
     expect(result.current).toMatchObject({ uid: 'old', coldPhase: 'cold_pending' })
     act(() => result.current.settleColdRestore('shown'))
     expect(result.current.coldPhase).toBe('settled')
-    expect(telemetryTrack).toHaveBeenCalledTimes(1)
   }
 )
 
@@ -536,5 +511,4 @@ it('retries a transient failure on remount without reporting twice', () => {
   expect(result.current).toMatchObject({ uid: 'old', coldPhase: 'cold_pending' })
   act(() => result.current.settleColdRestore('shown'))
   expect(result.current.coldPhase).toBe('settled')
-  expect(telemetryTrack).toHaveBeenCalledTimes(1)
 })

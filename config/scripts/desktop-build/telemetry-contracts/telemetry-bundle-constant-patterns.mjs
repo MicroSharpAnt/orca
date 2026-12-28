@@ -1,6 +1,3 @@
-// Minification may rename constants, but injected identity/key stay adjacent in declaration.
-export const BUILD_IDENTITY_RE = /\b(?:const|let|var)\s+BUILD_IDENTITY\s*=\s*["`](rc|stable)["`]/
-export const WRITE_KEY_RE = /\b(?:const|let|var)\s+WRITE_KEY\s*=\s*["`](phc_[A-Za-z0-9_-]+)["`]/
-// Why the `,` alternative: the identity can be a later declarator in a shared `var` (`var a=!0,b=\`stable\``).
-export const MINIFIED_TELEMETRY_RE =
-  /(?:\b(?:const|let|var)\s+|,\s*)[$\w]+\s*=\s*["'`](rc|stable)["'`][\s\S]{0,200}?[,$]\s*[$\w]+\s*=\s*["'`](phc_[A-Za-z0-9_-]+)["'`]/
+// Matches a PostHog project key or ingestion host; the brand name alone is a bot connector, not a sender.
+export const USAGE_STATISTICS_SENDER_RE =
+  /["'`]phc_[A-Za-z0-9_-]+["'`]|\b(?:us|eu|app)(?:\.i)?\.posthog\.com\b/
